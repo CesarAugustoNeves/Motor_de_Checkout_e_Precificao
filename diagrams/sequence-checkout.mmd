@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant API as FastAPI (api/)
+    participant UC as FinalizarCheckoutUseCase
+    participant Desc as Chain de Descontos
+    participant Frete as Strategy de Frete
+    participant State as Máquina de Estados
+    participant GW as Adapter Pagamento + Resiliência
+    participant Repo as RepositorioPedido (SQLite)
+
+    Cliente->>API: POST /v1/checkout/orders
+    API->>UC: executar(itens, cupom, modalidade_frete)
+    UC->>Desc: aplicar(subtotal, itens, cupom)
+    Desc-->>UC: descontos + breakdown
+    UC->>Frete: calcular(subtotal, peso, cep)
+    Frete-->>UC: valor_frete
+    UC->>State: criar pedido (RASCUNHO -> AGUARDANDO_PAGAMENTO)
+    UC->>GW: cobrar(pedido_id, total)
+    GW-->>UC: pagamento aprovado
+    UC->>State: confirmar_pagamento (AGUARDANDO_PAGAMENTO -> PAGO)
+    UC->>Repo: salvar(pedido)
+    Repo-->>UC: pedido persistido
+    UC-->>API: PedidoDTO
+    API-->>Cliente: 201 Created (JSON + correlation_id)

@@ -1,0 +1,11 @@
+flowchart TB
+    Cliente["Cliente / Loja Virtual"]
+    subgraph ContainerApp["Contêiner Docker — Motor de Checkout"]
+        API["API REST FastAPI + Uvicorn<br/>(Python 3.12)"]
+    end
+    SQLite[("Banco SQLite<br/>(Arquivo local)")]
+    Gateway["Gateway de Pagamento Simulado"]
+
+    Cliente -->|"chamada HTTPS/JSON"| API
+    API -->|"arquivo / SQL (leitura e escrita)"| SQLite
+    API -->|"chamada (Adapter + Retry/Circuit Breaker)"| Gateway
