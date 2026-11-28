@@ -6,8 +6,11 @@ Projeto desenvolvido para a disciplina de **Arquitetura de Software**.
 
 ## Integrantes
 
-- Cesar Augusto Neves (`@CesarAugustoNeves`)
-- *(adicionar demais integrantes do grupo)*
+- Alex Leandro Soares Torres 21937693
+- Cesar Augusto Neves 24004118
+- Enryco Sucoski Martins 24005483
+- Vitor Eugênio Castelano Silva 24005464
+
 
 ## Como instalar e rodar
 
