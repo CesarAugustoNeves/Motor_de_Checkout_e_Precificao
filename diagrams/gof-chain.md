@@ -1,6 +1,6 @@
 # Diagrama de classes: padrão Chain of Responsibility (descontos)
 
-Código: `src/checkout/domain/desconto.py` (permalink: `<HASH>`; conferir ao fechar a Onda 4).
+Código: `src/checkout/domain/desconto.py`.
 
 ```mermaid
 classDiagram
