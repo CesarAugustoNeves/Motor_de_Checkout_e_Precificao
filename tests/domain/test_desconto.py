@@ -126,9 +126,7 @@ def test_cadeia_sem_desconto_aplicavel_devolve_breakdown_vazio():
 @pytest.mark.parametrize("subtotal", ["0.01", "9.99", "100.00", "1234.56"])
 @pytest.mark.parametrize("quantidade", [1, 6, 50])
 @pytest.mark.parametrize("cupom", [None, "PROMO10", "VIP20"])
-def test_desconto_total_nunca_passa_do_teto_nem_do_subtotal(
-    subtotal, quantidade, cupom
-):
+def test_desconto_total_nunca_passa_do_teto_nem_do_subtotal(subtotal, quantidade, cupom):
     ctx = contexto(subtotal, quantidade, cupom)
 
     total = total_desconto(montar_cadeia_padrao().tratar(ctx))

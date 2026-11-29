@@ -55,9 +55,7 @@ class ManipuladorDesconto(ABC):
         self._proximo = manipulador
         return manipulador
 
-    def tratar(
-        self, contexto: ContextoDesconto, aplicados: Aplicados = ()
-    ) -> Aplicados:
+    def tratar(self, contexto: ContextoDesconto, aplicados: Aplicados = ()) -> Aplicados:
         aplicados = self._aplicar(contexto, aplicados)
         if self._proximo is None:
             return aplicados
