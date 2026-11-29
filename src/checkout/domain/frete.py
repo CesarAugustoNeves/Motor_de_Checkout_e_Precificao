@@ -7,8 +7,8 @@ from decimal import Decimal
 
 from checkout.domain.dinheiro import Dinheiro
 from checkout.domain.excecoes import ErroValorInvalido
-from checkout.domain.modelos import CartItem
-from checkout.domain.portas import ShippingStrategy
+from checkout.domain.modelos import ItemCarrinho
+from checkout.domain.portas import EstrategiaFrete
 
 SUBTOTAL_MINIMO_FRETE_GRATIS = Dinheiro(Decimal("200.00"))
 
@@ -17,7 +17,7 @@ class ModalidadeFreteDesconhecidaError(ValueError):
     """A modalidade de frete pedida não está registrada."""
 
 
-def _peso_total_kg(itens: Iterable[CartItem]) -> Decimal:
+def _peso_total_kg(itens: Iterable[ItemCarrinho]) -> Decimal:
     return sum((item.weight_kg * item.quantity for item in itens), Decimal("0"))
 
 
@@ -37,7 +37,7 @@ class _FretePesoDistancia:
     valor_por_km: Dinheiro
 
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
     ) -> Dinheiro:
         _garantir_distancia_valida(distancia_km)
         valor_peso = self.valor_por_kg * _peso_total_kg(itens)
@@ -61,7 +61,7 @@ class EstrategiaRetiradaLoja:
     """Retirada na loja: o cliente busca o pedido, então não há frete."""
 
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
     ) -> Dinheiro:
         return Dinheiro.zero()
 
@@ -75,14 +75,14 @@ class EstrategiaLimiteFreteGratis:
 
     def __init__(
         self,
-        estrategia_padrao: ShippingStrategy,
+        estrategia_padrao: EstrategiaFrete,
         subtotal_minimo: Dinheiro = SUBTOTAL_MINIMO_FRETE_GRATIS,
     ) -> None:
         self._estrategia_padrao = estrategia_padrao
         self._subtotal_minimo = subtotal_minimo
 
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
     ) -> Dinheiro:
         if subtotal >= self._subtotal_minimo:
             return Dinheiro.zero()
@@ -100,15 +100,15 @@ class RegistroEstrategiaFrete:
     do motor precisa ser alterado (OCP).
     """
 
-    def __init__(self, estrategias: Mapping[str, ShippingStrategy] | None = None) -> None:
-        self._estrategias: dict[str, ShippingStrategy] = {}
+    def __init__(self, estrategias: Mapping[str, EstrategiaFrete] | None = None) -> None:
+        self._estrategias: dict[str, EstrategiaFrete] = {}
         for modalidade, estrategia in (estrategias or {}).items():
             self.registrar(modalidade, estrategia)
 
-    def registrar(self, modalidade: str, estrategia: ShippingStrategy) -> None:
+    def registrar(self, modalidade: str, estrategia: EstrategiaFrete) -> None:
         self._estrategias[_normalizar(modalidade)] = estrategia
 
-    def obter(self, modalidade: str) -> ShippingStrategy:
+    def obter(self, modalidade: str) -> EstrategiaFrete:
         try:
             return self._estrategias[_normalizar(modalidade)]
         except KeyError:
