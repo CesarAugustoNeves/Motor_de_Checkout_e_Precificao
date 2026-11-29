@@ -65,3 +65,18 @@ def test_dinheiro_zero_e_menor_entre() -> None:
     assert Dinheiro(Decimal("50.00")).menor_entre(Dinheiro(Decimal("30.00"))) == Dinheiro(
         Decimal("30.00")
     )
+
+
+def test_dinheiro_operadores_multiplicacao_e_comparacao() -> None:
+    barato = Dinheiro(Decimal("19.25"))
+    caro = Dinheiro(Decimal("38.00"))
+
+    assert barato * Decimal("2") == Dinheiro(Decimal("38.50"))
+    assert 2 * barato == Dinheiro(Decimal("38.50"))
+    assert caro > barato
+    assert caro >= barato
+    assert barato < caro
+    assert barato <= barato
+
+    with pytest.raises(ErroMoedaDiferente):
+        _ = barato < Dinheiro(Decimal("10.00"), "USD")
