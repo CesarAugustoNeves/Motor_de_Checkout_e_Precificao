@@ -6,10 +6,8 @@ Código: `src/checkout/domain/frete.py` (permalink: `<HASH>`; conferir ao fechar
 classDiagram
     direction LR
 
-    class PricingEngine {
+    class CotarCarrinhoUseCase {
         <<Context>>
-        -frete: RegistroEstrategiaFrete
-        +price(request) PricingBreakdown
     }
     class RegistroEstrategiaFrete {
         +registrar(modalidade, estrategia)
@@ -43,7 +41,7 @@ classDiagram
         +calcular(itens, subtotal, distancia_km) Dinheiro
     }
 
-    PricingEngine --> RegistroEstrategiaFrete : escolhe pela modalidade
+    CotarCarrinhoUseCase --> RegistroEstrategiaFrete : escolhe pela modalidade
     RegistroEstrategiaFrete o-- ShippingStrategy : estratégias por nome
     ShippingStrategy <|.. _FretePesoDistancia
     ShippingStrategy <|.. EstrategiaRetiradaLoja
@@ -57,7 +55,7 @@ classDiagram
 
 | Papel no Strategy | Classe no código | O que faz |
 |---|---|---|
-| Context | `PricingEngine` | Pede ao registro a estratégia da modalidade e chama `calcular`, sem `if/elif` |
+| Context | `CotarCarrinhoUseCase` | Pede ao registro a estratégia da modalidade e chama `calcular`, sem `if/elif` |
 | Strategy (porta) | `ShippingStrategy` | Contrato único: `calcular(itens, subtotal, distancia_km)` |
 | ConcreteStrategy | `EstrategiaFretePac`, `EstrategiaFreteSedex` | Tarifa base + valor por kg + valor por km (fórmula na base `_FretePesoDistancia`) |
 | ConcreteStrategy | `EstrategiaRetiradaLoja` | Custo zero |
