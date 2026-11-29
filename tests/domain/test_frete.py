@@ -2,7 +2,6 @@ from collections.abc import Sequence
 from decimal import Decimal
 
 import pytest
-from checkout.domain.modelos import CartItem
 
 from checkout.domain.dinheiro import Dinheiro
 from checkout.domain.excecoes import ErroValorInvalido
@@ -15,6 +14,7 @@ from checkout.domain.frete import (
     RegistroEstrategiaFrete,
     registro_frete_padrao,
 )
+from checkout.domain.modelos import CartItem
 
 
 def dinheiro(valor: str) -> Dinheiro:
