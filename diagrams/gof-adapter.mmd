@@ -1,0 +1,35 @@
+classDiagram
+    direction LR
+
+    class FinalizarCheckoutUseCase {
+        -_gateway_pagamento: GatewayPagamento
+        +executar(solicitacao) Pedido
+    }
+
+    class GatewayPagamento {
+        <<interface>>
+        +cobrar(pedido_id, valor) ResultadoPagamento
+        +estornar(transacao_id, valor) ResultadoPagamento
+    }
+
+    class AdaptadorPagamentoLegado {
+        -_cliente: ClientePagamentoLegado
+        -_executor: ExecutorResiliente
+        +cobrar(pedido_id, valor) ResultadoPagamento
+        +estornar(transacao_id, valor) ResultadoPagamento
+        -_traduzir_resposta(resposta) ResultadoPagamento
+    }
+
+    class ExecutorResiliente {
+        +executar(operacao) T
+    }
+
+    class ClientePagamentoLegado {
+        +processar_cobranca(payload) dict
+        +processar_estorno(payload) dict
+    }
+
+    FinalizarCheckoutUseCase --> GatewayPagamento : chama via porta
+    GatewayPagamento <|.. AdaptadorPagamentoLegado : implementa
+    AdaptadorPagamentoLegado --> ExecutorResiliente : protege chamadas
+    AdaptadorPagamentoLegado --> ClientePagamentoLegado : adapta contrato legado
