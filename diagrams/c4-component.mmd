@@ -1,0 +1,47 @@
+flowchart TB
+    Cliente["Cliente / Loja Virtual<br/>(consumidor da API)"]
+
+    subgraph Container["Contêiner: API do Motor de Checkout (Python 3.12 + FastAPI + Uvicorn)"]
+        direction TB
+
+        subgraph Entrada["api/ — adaptador de entrada"]
+            Rotas["Rotas REST<br/>[FastAPI]<br/>/v1/checkout/quote, /orders"]
+        end
+
+        subgraph Aplicacao["application/ — casos de uso"]
+            Cotar["CotarCarrinhoUseCase<br/>[cotar_carrinho.py]"]
+            Finalizar["FinalizarCheckoutUseCase<br/>[finalizar_checkout.py]"]
+        end
+
+        subgraph Dominio["domain/ — núcleo, sem framework"]
+            Frete["RegistroEstrategiaFrete<br/>[frete.py · Strategy]"]
+            Descontos["Cadeia de descontos<br/>[desconto.py · Chain of Responsibility]"]
+            Ciclo["CicloVidaPedido<br/>[estado_pedido.py · State]"]
+            Portas["Portas Protocol<br/>RepositorioPedido · GatewayPagamento<br/>[portas.py]"]
+        end
+
+        subgraph Saida["infrastructure/ — adaptadores de saída"]
+            RepoSQLite["RepositorioPedidoSQLite<br/>[persistencia/repositorio_sqlite.py]"]
+            RepoMemoria["RepositorioPedidoEmMemoria<br/>[persistencia/repositorio_memoria.py]<br/>(dublê nos testes)"]
+            Adaptador["AdaptadorPagamentoLegado<br/>[gateways/adaptador_pagamento.py · Adapter]"]
+            Resiliencia["ExecutorResiliente<br/>[gateways/resiliencia.py]<br/>Timeout · Retry · Circuit Breaker"]
+        end
+    end
+
+    Banco[("Banco SQLite<br/>(arquivo .db)")]
+    Gateway["Gateway de pagamento legado<br/>(simulado: ClientePagamentoLegado)"]
+
+    Cliente -->|"chamada HTTP/JSON"| Rotas
+    Rotas -->|"chamada"| Cotar
+    Rotas -->|"chamada"| Finalizar
+    Finalizar -->|"chamada"| Cotar
+    Cotar -->|"chamada"| Frete
+    Cotar -->|"chamada"| Descontos
+    Finalizar -->|"chamada"| Ciclo
+    Finalizar -->|"chamada via porta"| Portas
+    RepoSQLite -.->|"implementa RepositorioPedido"| Portas
+    RepoMemoria -.->|"implementa RepositorioPedido"| Portas
+    Adaptador -.->|"implementa GatewayPagamento"| Portas
+    Adaptador -->|"chamada"| Resiliencia
+    RepoSQLite -->|"arquivo (SQL via sqlite3)"| Banco
+    Resiliencia -->|"chamada (payload legado em centavos)"| Gateway
