@@ -1,0 +1,14 @@
+flowchart TB
+    Cliente["Cliente / Loja Virtual<br/>[Pessoa ou sistema externo]<br/>Consome a API para cotar carrinhos e fechar pedidos"]
+
+    subgraph Sistema["Sistema: Motor de Checkout e Precificação"]
+        direction TB
+        API["Aplicação da API<br/>[Contêiner: Python 3.12 + FastAPI + Uvicorn]<br/>Monolito modular: cotação, checkout,<br/>ciclo de vida do pedido e pagamento"]
+        Banco[("Banco de pedidos<br/>[Contêiner: SQLite, arquivo .db]<br/>Pedidos, itens, descontos<br/>e histórico de status")]
+    end
+
+    Gateway["Gateway de pagamento legado<br/>[Sistema externo, simulado]<br/>Cobranças e estornos em centavos"]
+
+    Cliente -->|"chamada HTTP/JSON<br/>(cotação, checkout, consulta)"| API
+    API -->|"arquivo<br/>(SQL via sqlite3, leitura e escrita)"| Banco
+    API -->|"chamada síncrona<br/>(Adapter + Timeout/Retry/Circuit Breaker)"| Gateway

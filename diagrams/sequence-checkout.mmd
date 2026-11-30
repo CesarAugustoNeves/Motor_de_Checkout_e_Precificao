@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor Cliente
+    participant API as Rotas FastAPI (api/)
+    participant UC as FinalizarCheckoutUseCase
+    participant Cotar as CotarCarrinhoUseCase
+    participant Desc as Cadeia de descontos (Chain)
+    participant Frete as RegistroEstrategiaFrete (Strategy)
+    participant Ciclo as CicloVidaPedido (State)
+    participant Repo as RepositorioPedido (SQLite)
+    participant GW as AdaptadorPagamentoLegado (Adapter + Resiliência)
+
+    Cliente->>API: POST /v1/checkout/orders
+    API->>UC: executar(SolicitacaoCheckout)
+    UC->>Cotar: executar(SolicitacaoCotacao)
+    Cotar->>Desc: tratar(contexto)
+    Desc-->>Cotar: descontos aplicados
+    Cotar->>Frete: obter(modalidade).calcular(itens, subtotal, distância)
+    Frete-->>Cotar: valor do frete
+    Cotar-->>UC: ResultadoCotacao
+    UC->>Ciclo: aguardar_pagamento() [RASCUNHO → AGUARDANDO_PAGAMENTO]
+    UC->>Repo: salvar(pedido)
+    UC->>GW: cobrar(pedido_id, total)
+    alt pagamento aprovado
+        GW-->>UC: ResultadoPagamento(aprovado=True)
+        UC->>Ciclo: confirmar_pagamento() [→ PAGO]
+    else pagamento recusado
+        GW-->>UC: ResultadoPagamento(aprovado=False)
+        UC->>Ciclo: cancelar() [→ CANCELADO]
+    end
+    UC->>Repo: salvar(pedido)
+    UC-->>API: Pedido
+    API-->>Cliente: 201 Created (JSON)
