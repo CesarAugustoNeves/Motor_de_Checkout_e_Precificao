@@ -1,9 +1,5 @@
 # 5. Clean Code
 
-> **Responsável pela consolidação final:** Integrante 2 (atualizar com evidências adicionais e PR de refatoração na Onda 3).
-
----
-
 ## Práticas Aplicadas no Código
 
 ### 1. Nomes claros

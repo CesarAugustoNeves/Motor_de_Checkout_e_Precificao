@@ -1,11 +1,5 @@
 # 4. Princípios SOLID
 
-> **Regra de ouro:** Sem teoria — cada princípio abaixo aponta diretamente para o código do repositório e explica o problema concreto que resolveu ou evitou.
->
-> **Responsável pela consolidação final:** Integrante 2 (após conclusão das Ondas 2 e 3).
-
----
-
 ## S — Single Responsibility Principle (SRP)
 
 **Onde aparece:** `src/checkout/domain/dinheiro.py` e `src/checkout/domain/excecoes.py`
