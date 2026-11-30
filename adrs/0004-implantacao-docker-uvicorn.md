@@ -2,7 +2,7 @@
 
 - **Status:** Aceito
 - **Data:** 2026-11-30
-- **PR que implementou:** *(vincular número do PR `chore/docker-implantacao` após abertura)*
+- **PR que implementou:** [PR #22 — Dockerfile, ADR-0004 e instruções de execução no README](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/pull/22)
 
 ## Contexto
 
