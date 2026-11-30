@@ -291,13 +291,14 @@ class GatewayPagamento(Protocol):
 A porta `RepositorioPedido` também fica enxuta: o SQLite tem métodos a mais (`verificar_conexao`, usado pelo health check, e `fechar`), mas eles existem só na classe concreta. Os casos de uso dependem apenas dos 3 métodos da porta, e o repositório em memória não é obrigado a implementar o que não faz sentido para ele:
 
 ```python
-    def verificar_conexao(self) -> bool:
-        """Usado pelo health check da API: confirma que o banco responde."""
-        with self._lock:
-            return self._conexao.execute("SELECT 1").fetchone() == (1,)
+def verificar_conexao(self) -> bool:
+    """Usado pelo health check da API: confirma que o banco responde."""
+    with self._lock:
+        return self._conexao.execute("SELECT 1").fetchone() == (1,)
 
-    def fechar(self) -> None:
-        self._conexao.close()
+
+def fechar(self) -> None:
+    self._conexao.close()
 ```
 
 - **Permalink:** [`src/checkout/infrastructure/persistencia/repositorio_sqlite.py` (L105-L111)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/24ed1b9/src/checkout/infrastructure/persistencia/repositorio_sqlite.py#L105-L111)
