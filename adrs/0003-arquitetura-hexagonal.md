@@ -1,6 +1,7 @@
 # ADR-0003: Organização interna em arquitetura hexagonal (domain / application / infrastructure / api)
 
 - **Status:** Aceito
+ **Responsável:** Enryco Sucoski Martins
 - **PRs relacionados:** #1 (`chore/setup-repo`, estrutura de pastas), #2 e #5 (domínio: `Dinheiro`, exceções, entidades e portas), #6 (`feat/strategy-frete`) e #7 (`feat/chain-descontos`)
 - **Relacionado a:** ADR-0001 (Monolito Modular, estilo macro)
 
