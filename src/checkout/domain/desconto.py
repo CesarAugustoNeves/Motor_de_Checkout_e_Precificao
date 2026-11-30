@@ -9,6 +9,7 @@ from decimal import Decimal
 
 from checkout.domain.dinheiro import Dinheiro
 from checkout.domain.excecoes import ErroValorInvalido
+from checkout.domain.modelos import DescontoAplicado
 
 MIN_ITENS_PROGRESSIVO = 5
 TAXA_PROGRESSIVA = Decimal("0.05")
@@ -24,12 +25,6 @@ class ContextoDesconto:
     subtotal: Dinheiro
     quantidade_total: int
     codigo_cupom: str | None = None
-
-
-@dataclass(frozen=True)
-class DescontoAplicado:
-    nome: str
-    valor: Dinheiro
 
 
 Aplicados = tuple[DescontoAplicado, ...]
@@ -87,8 +82,8 @@ class ManipuladorDescontoProgressivo(ManipuladorDesconto):
         if contexto.quantidade_total <= self._min_itens:
             return aplicados
         valor = self._valor_restante(contexto, aplicados) * self._taxa
-        nome = "Desconto progressivo por quantidade"
-        return (*aplicados, DescontoAplicado(nome, valor))
+        regra = "Desconto progressivo por quantidade"
+        return (*aplicados, DescontoAplicado(regra, valor))
 
 
 class ManipuladorDescontoCupom(ManipuladorDesconto):
@@ -137,7 +132,7 @@ class ManipuladorTetoDesconto(ManipuladorDesconto):
     def _com_valor(desconto: DescontoAplicado, mantido: Dinheiro) -> DescontoAplicado:
         if mantido == desconto.valor:
             return desconto
-        return DescontoAplicado(f"{desconto.nome} (limitado pelo teto)", mantido)
+        return DescontoAplicado(f"{desconto.regra} (limitado pelo teto)", mantido)
 
 
 def montar_cadeia_padrao(

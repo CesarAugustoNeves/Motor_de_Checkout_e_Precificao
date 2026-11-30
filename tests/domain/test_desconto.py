@@ -5,7 +5,6 @@ import pytest
 from checkout.domain.desconto import (
     CUPONS_PADRAO,
     ContextoDesconto,
-    DescontoAplicado,
     ManipuladorDesconto,
     ManipuladorDescontoCupom,
     ManipuladorDescontoProgressivo,
@@ -15,6 +14,7 @@ from checkout.domain.desconto import (
 )
 from checkout.domain.dinheiro import Dinheiro
 from checkout.domain.excecoes import ErroValorInvalido
+from checkout.domain.modelos import DescontoAplicado, ResultadoCotacao
 
 
 def dinheiro(valor: str) -> Dinheiro:
@@ -48,7 +48,7 @@ def test_desconto_progressivo_se_aplica_acima_do_limite():
 def test_cupom_aplica_o_seu_percentual():
     aplicados = ManipuladorDescontoCupom().tratar(contexto(cupom="PROMO10"))
     assert valores(aplicados) == [dinheiro("100.00")]
-    assert aplicados[0].nome == "Cupom PROMO10"
+    assert aplicados[0].regra == "Cupom PROMO10"
 
 
 def test_codigo_do_cupom_ignora_maiusculas_e_espacos():
@@ -77,7 +77,7 @@ def test_cadeia_padrao_compoe_descontos_em_ordem_sobre_o_valor_restante():
     aplicados = cadeia.tratar(contexto(quantidade=6, cupom="VIP20"))
 
     # 5% de 1000,00 = 50,00; depois 20% dos 950,00 restantes = 190,00
-    assert [d.nome for d in aplicados] == [
+    assert [d.regra for d in aplicados] == [
         "Desconto progressivo por quantidade",
         "Cupom VIP20",
     ]
@@ -102,7 +102,7 @@ def test_teto_corta_descontos_em_ordem_e_sinaliza_o_truncado():
 
     # 50,00 (progressivo) + 475,00 (cupom) passariam do teto de 300,00
     assert valores(aplicados) == [dinheiro("50.00"), dinheiro("250.00")]
-    assert aplicados[1].nome == "Cupom MEGA50 (limitado pelo teto)"
+    assert aplicados[1].regra == "Cupom MEGA50 (limitado pelo teto)"
     assert total_desconto(aplicados) == dinheiro("300.00")
 
 
@@ -148,3 +148,18 @@ def test_novo_desconto_entra_com_uma_classe_sem_alterar_a_cadeia():
     aplicados = inicio.tratar(contexto(quantidade=1))
 
     assert valores(aplicados) == [dinheiro("10.00")]
+
+
+def test_cadeia_devolve_o_mesmo_tipo_de_desconto_usado_na_cotacao():
+    """Refatoração: existe uma única classe DescontoAplicado, a do domínio."""
+    aplicados = montar_cadeia_padrao().tratar(contexto(quantidade=6, cupom="VIP20"))
+
+    assert all(type(desconto) is DescontoAplicado for desconto in aplicados)
+    cotacao = ResultadoCotacao(
+        subtotal=dinheiro("1000.00"),
+        descontos=aplicados,
+        total_descontos=total_desconto(aplicados),
+        frete=Dinheiro.zero(),
+        total=dinheiro("760.00"),
+    )
+    assert cotacao.descontos == aplicados
