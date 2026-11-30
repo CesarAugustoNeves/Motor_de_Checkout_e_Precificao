@@ -45,7 +45,7 @@ class ManipuladorDescontoProgressivo(ManipuladorDesconto):
         return (*aplicados, DescontoAplicado(regra, valor))
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L68-L86)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L68-L86)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L68-L86)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L68-L86)
 - **Efeito no código:** cada elo da cadeia de descontos tem uma única regra. `ManipuladorDescontoProgressivo` só decide "mais de N itens ganha X%"; cupom e teto são outras classes (`ManipuladorDescontoCupom`, `ManipuladorTetoDesconto`). Mudar a regra do cupom não toca na regra por quantidade nem no teto, e cada uma é testada isoladamente em `tests/domain/test_desconto.py`.
 
 ---
@@ -61,7 +61,7 @@ class ManipuladorDescontoProgressivo(ManipuladorDesconto):
         self._estrategias[_normalizar(modalidade)] = estrategia
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L108-L109)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L108-L109)
+- **Permalink:** [`src/checkout/domain/frete.py` (L108-L109)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L108-L109)
 
 O teste define uma estratégia nova *dentro do próprio teste* e a registra, sem tocar em nenhuma classe existente:
 
@@ -83,7 +83,7 @@ def test_nova_modalidade_de_frete_e_adicionada_sem_alterar_codigo_existente():
     assert "fixo" in registro.modalidades
 ```
 
-- **Permalink:** [`tests/domain/test_frete.py` (L118-L132)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L118-L132)
+- **Permalink:** [`tests/domain/test_frete.py` (L118-L132)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_frete.py#L118-L132)
 
 **Descontos:** um elo novo é uma subclasse de `ManipuladorDesconto` encadeada com `definir_proximo`; a cadeia existente não muda.
 
@@ -94,7 +94,7 @@ def test_nova_modalidade_de_frete_e_adicionada_sem_alterar_codigo_existente():
         return manipulador
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L48-L51)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L48-L51)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L48-L51)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L48-L51)
 
 ```python
 def test_novo_desconto_entra_com_uma_classe_sem_alterar_a_cadeia():
@@ -112,7 +112,7 @@ def test_novo_desconto_entra_com_uma_classe_sem_alterar_a_cadeia():
     assert valores(aplicados) == [dinheiro("10.00")]
 ```
 
-- **Permalink:** [`tests/domain/test_desconto.py` (L140-L152)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_desconto.py#L140-L152)
+- **Permalink:** [`tests/domain/test_desconto.py` (L140-L152)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_desconto.py#L140-L152)
 
 - **Efeito no código:** novas modalidades de frete e novas regras de desconto entram por extensão. Sem esse desenho, o cálculo teria um `if/elif` por modalidade (`pac`, `sedex`, ...) e cada novidade exigiria editar, e arriscar quebrar, as regras que já funcionavam.
 
@@ -146,7 +146,7 @@ class EstrategiaLimiteFreteGratis:
         return self._estrategia_padrao.calcular(itens, subtotal, distancia_km)
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L69-L89)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L69-L89)
+- **Permalink:** [`src/checkout/domain/frete.py` (L69-L89)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L69-L89)
 
 Um único teste parametrizado executa as **mesmas** verificações para todas as modalidades registradas (`pac`, `sedex`, `retirada_loja`, `frete_gratis_pac`) e para três distâncias:
 
@@ -165,7 +165,7 @@ def test_toda_estrategia_registrada_respeita_o_mesmo_contrato(modalidade, distan
     assert itens == criar_itens()  # não altera o carrinho recebido
 ```
 
-- **Permalink:** [`tests/domain/test_frete.py` (L81-L92)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L81-L92)
+- **Permalink:** [`tests/domain/test_frete.py` (L81-L92)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_frete.py#L81-L92)
 
 - **Efeito no código:** toda estratégia devolve `Dinheiro` não negativo e não altera o carrinho recebido (há outro teste para carrinho vazio). O código que usa o registro trata todas do mesmo jeito, sem `isinstance` nem tratamento especial para a retirada na loja ou o frete grátis.
 
@@ -215,7 +215,7 @@ class GatewayPagamento(Protocol):
     def estornar(self, transacao_id: str, valor: Dinheiro) -> ResultadoPagamento: ...
 ```
 
-- **Permalink:** [`src/checkout/domain/portas.py` (L16-L52)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/portas.py#L16-L52)
+- **Permalink:** [`src/checkout/domain/portas.py` (L16-L52)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/portas.py#L16-L52)
 
 - **Efeito no código:** quem calcula frete não precisa conhecer persistência nem pagamento, e vice-versa. `EstrategiaLimiteFreteGratis` só chama `calcular`, e o *fake* do teste de OCP implementa a porta inteira com um único método:
 
@@ -227,7 +227,7 @@ class GatewayPagamento(Protocol):
             return dinheiro("9.90")
 ```
 
-- **Permalink:** [`tests/domain/test_frete.py` (L121-L125)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L121-L125)
+- **Permalink:** [`tests/domain/test_frete.py` (L121-L125)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_frete.py#L121-L125)
 
 Se existisse uma interface única (`ServicoCheckout` com frete, desconto, repositório e pagamento), esse fake teria de implementar métodos que nunca usa, e cada adaptador seria forçado a conhecer assuntos que não são dele.
 
@@ -247,7 +247,7 @@ Se existisse uma interface única (`ServicoCheckout` com frete, desconto, reposi
         self._subtotal_minimo = subtotal_minimo
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L76-L82)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L76-L82)
+- **Permalink:** [`src/checkout/domain/frete.py` (L76-L82)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L76-L82)
 
 A cadeia de descontos também recebe suas configurações por parâmetro (`cupons`, `taxa_maxima`), e a montagem concreta fica concentrada em um único ponto:
 
@@ -264,7 +264,7 @@ def montar_cadeia_padrao(
     return inicio
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L138-L147)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L138-L147)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L138-L147)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L138-L147)
 
 - **Efeito no código:** qualquer estratégia que cumpra a porta pode ser plugada no frete grátis (o teste `test_nova_modalidade_de_frete_e_adicionada_sem_alterar_codigo_existente` usa uma estratégia criada no próprio teste), e os testes montam cadeias com cupons e teto próprios sem alterar o código.
 - **Status do restante:** `[PENDENTE — preencher após merge de feat/usecases-checkout e feat/persistencia-sqlite]`: `src/checkout/application/` dependendo de `RepositorioPedido` e `GatewayPagamento`, permitindo trocar o repositório em memória pelo SQLite sem tocar nos casos de uso.
@@ -309,7 +309,7 @@ from checkout.domain.excecoes import ErroValorInvalido
 from checkout.domain.modelos import DescontoAplicado
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L10-L12)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L10-L12)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L10-L12)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L10-L12)
 
 ```python
     def _aplicar(self, contexto: ContextoDesconto, aplicados: Aplicados) -> Aplicados:
@@ -320,7 +320,7 @@ from checkout.domain.modelos import DescontoAplicado
         return (*aplicados, DescontoAplicado(regra, valor))
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L81-L86)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L81-L86)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L81-L86)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L81-L86)
 
 Teste que prova o efeito: a saída da cadeia é exatamente o tipo aceito por `ResultadoCotacao.descontos`.
 
@@ -340,6 +340,6 @@ def test_cadeia_devolve_o_mesmo_tipo_de_desconto_usado_na_cotacao():
     assert cotacao.descontos == aplicados
 ```
 
-- **Permalink:** [`tests/domain/test_desconto.py` (L155-L167)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_desconto.py#L155-L167)
+- **Permalink:** [`tests/domain/test_desconto.py` (L155-L167)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_desconto.py#L155-L167)
 
 - **Efeito no código:** há uma única definição de `DescontoAplicado`. A saída da cadeia já serve como `ResultadoCotacao.descontos`, sem conversão entre dois tipos parecidos, e a validação do domínio (nome da regra não vazio) passa a valer também para os descontos da cadeia. O comportamento foi preservado: os testes anteriores continuam passando, mudando apenas `.nome` para `.regra`.
