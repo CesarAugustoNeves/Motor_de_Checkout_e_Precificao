@@ -403,7 +403,7 @@ grep -rn "infrastructure" src/checkout/application/ || echo "application não im
 - **PR:** #N (`refactor/clean-code-precificacao`)
 - **Code smell (Refactoring Guru):** *Alternative Classes with Different Interfaces*. Existiam **duas** classes `DescontoAplicado` com o mesmo papel e campos diferentes (`regra` no domínio, `nome` na cadeia de descontos).
 
-**Antes:** a classe do domínio e a cópia dentro da cadeia (commit `<HASH_ANTES>`, a `main` antes do PR):
+**Antes:** a classe do domínio e a cópia dentro da cadeia (commit `fc41850`, a `main` antes do PR):
 
 ```python
 @dataclass(frozen=True, slots=True)
@@ -417,7 +417,7 @@ class DescontoAplicado:
         object.__setattr__(self, "regra", self.regra.strip())
 ```
 
-- **Permalink:** [`src/checkout/domain/modelos.py` (L48-L56)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH_ANTES>/src/checkout/domain/modelos.py#L48-L56)
+- **Permalink:** [`src/checkout/domain/modelos.py` (L48-L56)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/fc41850/src/checkout/domain/modelos.py#L48-L56)
 
 ```python
 @dataclass(frozen=True)
@@ -426,7 +426,7 @@ class DescontoAplicado:
     valor: Dinheiro
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L29-L32)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH_ANTES>/src/checkout/domain/desconto.py#L29-L32)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L29-L32)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/fc41850/src/checkout/domain/desconto.py#L29-L32)
 
 **Depois:** a cadeia importa e usa a classe do domínio; a cópia foi removida e o campo `nome` virou `regra`:
 

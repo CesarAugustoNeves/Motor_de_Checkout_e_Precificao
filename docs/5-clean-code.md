@@ -321,7 +321,7 @@ def _recusar(self, acao: str) -> NoReturn:
 |---|---|---|
 | Alternative Classes with Different Interfaces (duas classes `DescontoAplicado` com o mesmo papel e campos diferentes, `regra` e `nome`) | Remover a classe duplicada e reutilizar a do domínio; renomear `nome` para `regra` | `desconto.py` passou a importar `DescontoAplicado` de `modelos.py` |
 
-**Antes** (a cópia dentro da cadeia, commit `<HASH_ANTES>`):
+**Antes** (a cópia dentro da cadeia, commit `fc41850`):
 
 ```python
 @dataclass(frozen=True)
@@ -330,7 +330,7 @@ class DescontoAplicado:
     valor: Dinheiro
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L29-L32)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH_ANTES>/src/checkout/domain/desconto.py#L29-L32)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L29-L32)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/fc41850/src/checkout/domain/desconto.py#L29-L32)
 
 **Depois** (a cadeia usa a classe do domínio):
 
