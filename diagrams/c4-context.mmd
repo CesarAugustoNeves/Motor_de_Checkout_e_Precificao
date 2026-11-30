@@ -1,0 +1,7 @@
+flowchart TB
+    Cliente["Cliente / Loja Virtual<br/>(Consumidor da API)"]
+    Sistema["Motor de Checkout e Precificação<br/>(API REST em Python/FastAPI)"]
+    Gateway["Gateway de Pagamento Externo<br/>(Simulado / Legado)"]
+
+    Cliente -->|"chamada HTTP/JSON (cotação e checkout)"| Sistema
+    Sistema -->|"chamada (cobrança e estorno via Adapter)"| Gateway
