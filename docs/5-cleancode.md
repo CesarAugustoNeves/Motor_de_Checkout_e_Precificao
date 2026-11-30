@@ -108,17 +108,18 @@ A checagem de compatibilidade de moedas foi centralizada no método auxiliar `_g
 **No frete:** a fórmula "tarifa base + valor por kg + valor por km" existe uma única vez, em `_FretePesoDistancia`; PAC e Sedex só declaram as tarifas:
 
 ```python
-    tarifa_base: Dinheiro
-    valor_por_kg: Dinheiro
-    valor_por_km: Dinheiro
+tarifa_base: Dinheiro
+valor_por_kg: Dinheiro
+valor_por_km: Dinheiro
 
-    def calcular(
-        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
-    ) -> Dinheiro:
-        _garantir_distancia_valida(distancia_km)
-        valor_peso = self.valor_por_kg * _peso_total_kg(itens)
-        valor_distancia = self.valor_por_km * distancia_km
-        return self.tarifa_base + valor_peso + valor_distancia
+
+def calcular(
+    self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
+) -> Dinheiro:
+    _garantir_distancia_valida(distancia_km)
+    valor_peso = self.valor_por_kg * _peso_total_kg(itens)
+    valor_distancia = self.valor_por_km * distancia_km
+    return self.tarifa_base + valor_peso + valor_distancia
 ```
 
 - **Permalink:** [`src/checkout/domain/frete.py` (L35-L45)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/24ed1b9/src/checkout/domain/frete.py#L35-L45)
@@ -286,10 +287,8 @@ def _garantir_distancia_valida(distancia_km: Decimal) -> None:
 - **Permalink:** [`src/checkout/application/cotar_carrinho.py` (L36-L38)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/24ed1b9/src/checkout/application/cotar_carrinho.py#L36-L38)
 
 ```python
-    def _recusar(self, acao: str) -> NoReturn:
-        raise ErroTransicaoEstadoInvalida(
-            f"Não é possível {acao} um pedido com status {self.status}."
-        )
+def _recusar(self, acao: str) -> NoReturn:
+    raise ErroTransicaoEstadoInvalida(f"Não é possível {acao} um pedido com status {self.status}.")
 ```
 
 - **Permalink:** [`src/checkout/domain/estado_pedido.py` (L52-L55)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/24ed1b9/src/checkout/domain/estado_pedido.py#L52-L55)
