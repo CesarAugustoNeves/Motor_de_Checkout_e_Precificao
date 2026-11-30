@@ -41,11 +41,11 @@ class ManipuladorDescontoProgressivo(ManipuladorDesconto):
         if contexto.quantidade_total <= self._min_itens:
             return aplicados
         valor = self._valor_restante(contexto, aplicados) * self._taxa
-        nome = "Desconto progressivo por quantidade"
-        return (*aplicados, DescontoAplicado(nome, valor))
+        regra = "Desconto progressivo por quantidade"
+        return (*aplicados, DescontoAplicado(regra, valor))
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L75-L93)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L75-L93)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L68-L86)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L68-L86)
 - **Efeito no código:** cada elo da cadeia de descontos tem uma única regra. `ManipuladorDescontoProgressivo` só decide "mais de N itens ganha X%"; cupom e teto são outras classes (`ManipuladorDescontoCupom`, `ManipuladorTetoDesconto`). Mudar a regra do cupom não toca na regra por quantidade nem no teto, e cada uma é testada isoladamente em `tests/domain/test_desconto.py`.
 
 ---
@@ -57,7 +57,7 @@ class ManipuladorDescontoProgressivo(ManipuladorDesconto):
 **Frete:** uma modalidade nova é uma classe nova + uma chamada a `registrar`; o registro não muda.
 
 ```python
-    def registrar(self, modalidade: str, estrategia: ShippingStrategy) -> None:
+    def registrar(self, modalidade: str, estrategia: EstrategiaFrete) -> None:
         self._estrategias[_normalizar(modalidade)] = estrategia
 ```
 
@@ -94,7 +94,7 @@ def test_nova_modalidade_de_frete_e_adicionada_sem_alterar_codigo_existente():
         return manipulador
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L53-L56)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L53-L56)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L48-L51)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L48-L51)
 
 ```python
 def test_novo_desconto_entra_com_uma_classe_sem_alterar_a_cadeia():
@@ -120,7 +120,7 @@ def test_novo_desconto_entra_com_uma_classe_sem_alterar_a_cadeia():
 
 ## L — Liskov Substitution Principle (LSP)
 
-**Onde aparece:** `src/checkout/domain/frete.py`, nas implementações da porta `ShippingStrategy` (`EstrategiaFretePac`, `EstrategiaFreteSedex`, `EstrategiaRetiradaLoja` e `EstrategiaLimiteFreteGratis`). Esta última pode ser usada onde qualquer estratégia é esperada, inclusive embrulhando outra:
+**Onde aparece:** `src/checkout/domain/frete.py`, nas implementações da porta `EstrategiaFrete` (`EstrategiaFretePac`, `EstrategiaFreteSedex`, `EstrategiaRetiradaLoja` e `EstrategiaLimiteFreteGratis`). Esta última pode ser usada onde qualquer estratégia é esperada, inclusive embrulhando outra:
 
 ```python
 class EstrategiaLimiteFreteGratis:
@@ -132,14 +132,14 @@ class EstrategiaLimiteFreteGratis:
 
     def __init__(
         self,
-        estrategia_padrao: ShippingStrategy,
+        estrategia_padrao: EstrategiaFrete,
         subtotal_minimo: Dinheiro = SUBTOTAL_MINIMO_FRETE_GRATIS,
     ) -> None:
         self._estrategia_padrao = estrategia_padrao
         self._subtotal_minimo = subtotal_minimo
 
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
     ) -> Dinheiro:
         if subtotal >= self._subtotal_minimo:
             return Dinheiro.zero()
@@ -173,33 +173,74 @@ def test_toda_estrategia_registrada_respeita_o_mesmo_contrato(modalidade, distan
 
 ## I — Interface Segregation Principle (ISP)
 
-- **Status:** `[PENDENTE — colar o trecho de portas.py com as interfaces (Protocol) e o permalink, após o merge de feat/persistencia-sqlite]`
-- **Parte do Integrante 2:** as estratégias de frete só dependem do método `calcular` da porta `ShippingStrategy`; `EstrategiaLimiteFreteGratis` não precisa conhecer persistência, pagamento ou descontos:
+**Onde aparece:** `src/checkout/domain/portas.py`. Cada necessidade do domínio tem a sua própria porta (`Protocol`), pequena e focada: frete (1 método), desconto (1), repositório de pedidos (3) e gateway de pagamento (2), em vez de uma interface única com tudo.
 
 ```python
+@runtime_checkable
+class EstrategiaFrete(Protocol):
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
-    ) -> Dinheiro:
-        if subtotal >= self._subtotal_minimo:
-            return Dinheiro.zero()
-        return self._estrategia_padrao.calcular(itens, subtotal, distancia_km)
+        self,
+        itens: Sequence[ItemCarrinho],
+        subtotal: Dinheiro,
+        distancia_km: Decimal,
+    ) -> Dinheiro: ...
+
+
+ShippingStrategy = EstrategiaFrete
+
+
+@runtime_checkable
+class RegraDesconto(Protocol):
+    def calcular_descontos(
+        self,
+        itens: Sequence[ItemCarrinho],
+        subtotal: Dinheiro,
+        cupom: str | None = None,
+    ) -> list[DescontoAplicado]: ...
+
+
+@runtime_checkable
+class RepositorioPedido(Protocol):
+    def salvar(self, pedido: Pedido) -> None: ...
+
+    def buscar_por_id(self, pedido_id: str) -> Pedido | None: ...
+
+    def listar_todos(self) -> list[Pedido]: ...
+
+
+@runtime_checkable
+class GatewayPagamento(Protocol):
+    def cobrar(self, pedido_id: str, valor: Dinheiro) -> ResultadoPagamento: ...
+
+    def estornar(self, transacao_id: str, valor: Dinheiro) -> ResultadoPagamento: ...
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L84-L89)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L84-L89)
+- **Permalink:** [`src/checkout/domain/portas.py` (L16-L52)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/portas.py#L16-L52)
 
-- **Onde aparecerá o restante:** `src/checkout/domain/portas.py`, com portas pequenas e separadas (frete, desconto, repositório de pedidos, gateway de pagamento) em vez de uma interface única.
-- **Efeito esperado:** cada adaptador implementa só os métodos de que participa, e os *fakes* de teste ficam enxutos.
+- **Efeito no código:** quem calcula frete não precisa conhecer persistência nem pagamento, e vice-versa. `EstrategiaLimiteFreteGratis` só chama `calcular`, e o *fake* do teste de OCP implementa a porta inteira com um único método:
+
+```python
+    class EstrategiaTarifaFixa:
+        def calcular(
+            self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        ) -> Dinheiro:
+            return dinheiro("9.90")
+```
+
+- **Permalink:** [`tests/domain/test_frete.py` (L121-L125)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L121-L125)
+
+Se existisse uma interface única (`ServicoCheckout` com frete, desconto, repositório e pagamento), esse fake teria de implementar métodos que nunca usa, e cada adaptador seria forçado a conhecer assuntos que não são dele.
 
 ---
 
 ## D — Dependency Inversion Principle (DIP)
 
-**Onde aparece (parte do Integrante 2):** `src/checkout/domain/frete.py` e `src/checkout/domain/desconto.py`. `EstrategiaLimiteFreteGratis` recebe a estratégia de contingência pela porta `ShippingStrategy`, em vez de criar `EstrategiaFretePac` por conta própria:
+**Onde aparece (frete e descontos):** `src/checkout/domain/frete.py` e `src/checkout/domain/desconto.py`. `EstrategiaLimiteFreteGratis` recebe a estratégia de contingência pela porta `EstrategiaFrete`, em vez de criar `EstrategiaFretePac` por conta própria:
 
 ```python
     def __init__(
         self,
-        estrategia_padrao: ShippingStrategy,
+        estrategia_padrao: EstrategiaFrete,
         subtotal_minimo: Dinheiro = SUBTOTAL_MINIMO_FRETE_GRATIS,
     ) -> None:
         self._estrategia_padrao = estrategia_padrao
@@ -223,13 +264,82 @@ def montar_cadeia_padrao(
     return inicio
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L145-L154)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L145-L154)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L138-L147)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L138-L147)
 
-- **Efeito no código:** qualquer estratégia que cumpra o contrato pode ser plugada no frete grátis (o teste `test_nova_modalidade_de_frete_e_adicionada_sem_alterar_codigo_existente` usa uma estratégia criada no próprio teste), e os testes montam cadeias com cupons e teto próprios sem alterar o código.
-- **Status do restante:** `[PENDENTE — preencher após merge de feat/usecases-checkout e feat/persistencia-sqlite]`: `src/checkout/application/` dependendo das portas de repositório e de pagamento, permitindo trocar o repositório em memória pelo SQLite sem tocar nos casos de uso.
+- **Efeito no código:** qualquer estratégia que cumpra a porta pode ser plugada no frete grátis (o teste `test_nova_modalidade_de_frete_e_adicionada_sem_alterar_codigo_existente` usa uma estratégia criada no próprio teste), e os testes montam cadeias com cupons e teto próprios sem alterar o código.
+- **Status do restante:** `[PENDENTE — preencher após merge de feat/usecases-checkout e feat/persistencia-sqlite]`: `src/checkout/application/` dependendo de `RepositorioPedido` e `GatewayPagamento`, permitindo trocar o repositório em memória pelo SQLite sem tocar nos casos de uso.
 
 ---
 
 ## Refatoração (Antes e Depois)
 
-- **Status:** `[PENDENTE — vincular PR refactor/clean-code-precificacao na Onda 3 com diff de antes e depois]`
+- **PR:** #N (`refactor/clean-code-precificacao`)
+- **Code smell (Refactoring Guru):** *Alternative Classes with Different Interfaces*. Existiam **duas** classes `DescontoAplicado` com o mesmo papel e campos diferentes (`regra` no domínio, `nome` na cadeia de descontos).
+
+**Antes:** a classe do domínio e a cópia dentro da cadeia (commit `<HASH_ANTES>`, a `main` antes do PR):
+
+```python
+@dataclass(frozen=True, slots=True)
+class DescontoAplicado:
+    regra: str
+    valor: Dinheiro
+
+    def __post_init__(self) -> None:
+        if not self.regra or not self.regra.strip():
+            raise ErroValorInvalido("Nome da regra de desconto não pode ser vazio.")
+        object.__setattr__(self, "regra", self.regra.strip())
+```
+
+- **Permalink:** [`src/checkout/domain/modelos.py` (L48-L56)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH_ANTES>/src/checkout/domain/modelos.py#L48-L56)
+
+```python
+@dataclass(frozen=True)
+class DescontoAplicado:
+    nome: str
+    valor: Dinheiro
+```
+
+- **Permalink:** [`src/checkout/domain/desconto.py` (L29-L32)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH_ANTES>/src/checkout/domain/desconto.py#L29-L32)
+
+**Depois:** a cadeia importa e usa a classe do domínio; a cópia foi removida e o campo `nome` virou `regra`:
+
+```python
+from checkout.domain.dinheiro import Dinheiro
+from checkout.domain.excecoes import ErroValorInvalido
+from checkout.domain.modelos import DescontoAplicado
+```
+
+- **Permalink:** [`src/checkout/domain/desconto.py` (L10-L12)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L10-L12)
+
+```python
+    def _aplicar(self, contexto: ContextoDesconto, aplicados: Aplicados) -> Aplicados:
+        if contexto.quantidade_total <= self._min_itens:
+            return aplicados
+        valor = self._valor_restante(contexto, aplicados) * self._taxa
+        regra = "Desconto progressivo por quantidade"
+        return (*aplicados, DescontoAplicado(regra, valor))
+```
+
+- **Permalink:** [`src/checkout/domain/desconto.py` (L81-L86)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L81-L86)
+
+Teste que prova o efeito: a saída da cadeia é exatamente o tipo aceito por `ResultadoCotacao.descontos`.
+
+```python
+def test_cadeia_devolve_o_mesmo_tipo_de_desconto_usado_na_cotacao():
+    """Refatoração: existe uma única classe DescontoAplicado, a do domínio."""
+    aplicados = montar_cadeia_padrao().tratar(contexto(quantidade=6, cupom="VIP20"))
+
+    assert all(type(desconto) is DescontoAplicado for desconto in aplicados)
+    cotacao = ResultadoCotacao(
+        subtotal=dinheiro("1000.00"),
+        descontos=aplicados,
+        total_descontos=total_desconto(aplicados),
+        frete=Dinheiro.zero(),
+        total=dinheiro("760.00"),
+    )
+    assert cotacao.descontos == aplicados
+```
+
+- **Permalink:** [`tests/domain/test_desconto.py` (L155-L167)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_desconto.py#L155-L167)
+
+- **Efeito no código:** há uma única definição de `DescontoAplicado`. A saída da cadeia já serve como `ResultadoCotacao.descontos`, sem conversão entre dois tipos parecidos, e a validação do domínio (nome da regra não vazio) passa a valer também para os descontos da cadeia. O comportamento foi preservado: os testes anteriores continuam passando, mudando apenas `.nome` para `.regra`.

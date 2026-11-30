@@ -19,7 +19,7 @@ As classes, métodos e variáveis usam vocabulário direto do domínio em portug
 **No frete:** nomes que dizem a intenção (`_garantir_distancia_valida`, `_peso_total_kg`, `EstrategiaLimiteFreteGratis`):
 
 ```python
-def _peso_total_kg(itens: Iterable[CartItem]) -> Decimal:
+def _peso_total_kg(itens: Iterable[ItemCarrinho]) -> Decimal:
     return sum((item.weight_kg * item.quantity for item in itens), Decimal("0"))
 
 
@@ -51,7 +51,7 @@ Cada operação monetária faz uma única tarefa com 1 parâmetro, mantendo a co
 
 ```python
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
     ) -> Dinheiro:
         _garantir_distancia_valida(distancia_km)
         valor_peso = self.valor_por_kg * _peso_total_kg(itens)
@@ -83,7 +83,7 @@ A checagem de compatibilidade de moedas foi centralizada no método auxiliar `_g
     valor_por_km: Dinheiro
 
     def calcular(
-        self, itens: Sequence[CartItem], subtotal: Dinheiro, distancia_km: Decimal
+        self, itens: Sequence[ItemCarrinho], subtotal: Dinheiro, distancia_km: Decimal
     ) -> Dinheiro:
         _garantir_distancia_valida(distancia_km)
         valor_peso = self.valor_por_kg * _peso_total_kg(itens)
@@ -121,8 +121,8 @@ from decimal import Decimal
 
 from checkout.domain.dinheiro import Dinheiro
 from checkout.domain.excecoes import ErroValorInvalido
-from checkout.domain.modelos import CartItem
-from checkout.domain.portas import ShippingStrategy
+from checkout.domain.modelos import ItemCarrinho
+from checkout.domain.portas import EstrategiaFrete
 ```
 
 - **Permalink:** [`src/checkout/domain/frete.py` (L3-L11)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L3-L11)
@@ -156,7 +156,7 @@ class ErroDominio(Exception):  # noqa: N818 - projeto adota nomes de exceção e
             return aplicados
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L105-L110)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L105-L110)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L98-L103)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L98-L103)
 
 
 ### 6. Tratamento de erro explícito
@@ -167,7 +167,7 @@ Erros de regra de negócio usam hierarquia dedicada (`ErroDominio`) em vez de re
 **No frete:** modalidade desconhecida e distância negativa viram exceções nomeadas, com mensagem útil (a primeira lista as opções válidas):
 
 ```python
-    def obter(self, modalidade: str) -> ShippingStrategy:
+    def obter(self, modalidade: str) -> EstrategiaFrete:
         try:
             return self._estrategias[_normalizar(modalidade)]
         except KeyError:
@@ -203,10 +203,37 @@ def _garantir_distancia_valida(distancia_km: Decimal) -> None:
   ```
   Atualmente cobrem normalização monetária, arredondamento bancário, rejeição de `float`/negativos/moedas divergentes e operações em [`tests/domain/test_dinheiro.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/125dbcdce58732f130b5ffd3c162d303b2a0d8ee/tests/domain/test_dinheiro.py#L1-L67).
 
-- **Testes do frete e dos descontos:** cobrem as quatro modalidades, a fronteira do frete grátis (R$ 199,99 e R$ 200,00), distância negativa, modalidade desconhecida, a composição e a ordem da cadeia de descontos, o teto de 30% e a regra de que o desconto total nunca passa do teto nem do subtotal, em [`tests/domain/test_frete.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L1-L137) e [`tests/domain/test_desconto.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_desconto.py#L1-L152).
+- **Testes do frete e dos descontos:** cobrem as quatro modalidades, a fronteira do frete grátis (R$ 199,99 e R$ 200,00), distância negativa, modalidade desconhecida, a composição e a ordem da cadeia de descontos, o teto de 30% e a regra de que o desconto total nunca passa do teto nem do subtotal, em [`tests/domain/test_frete.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L1-L137) e [`tests/domain/test_desconto.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_desconto.py#L1-L167).
 
 ---
 
 ## Refatorações e Code Smells Eliminados (Refactoring Guru)
 
-- **Status:** `[PENDENTE — documentar o code smell eliminado e o PR refactor/clean-code-precificacao na Onda 3]`
+- **PR:** #N (`refactor/clean-code-precificacao`)
+
+| Code smell | Técnica aplicada | Onde |
+|---|---|---|
+| Alternative Classes with Different Interfaces (duas classes `DescontoAplicado` com o mesmo papel e campos diferentes, `regra` e `nome`) | Remover a classe duplicada e reutilizar a do domínio; renomear `nome` para `regra` | `desconto.py` passou a importar `DescontoAplicado` de `modelos.py` |
+
+**Antes** (a cópia dentro da cadeia, commit `<HASH_ANTES>`):
+
+```python
+@dataclass(frozen=True)
+class DescontoAplicado:
+    nome: str
+    valor: Dinheiro
+```
+
+- **Permalink:** [`src/checkout/domain/desconto.py` (L29-L32)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH_ANTES>/src/checkout/domain/desconto.py#L29-L32)
+
+**Depois** (a cadeia usa a classe do domínio):
+
+```python
+from checkout.domain.dinheiro import Dinheiro
+from checkout.domain.excecoes import ErroValorInvalido
+from checkout.domain.modelos import DescontoAplicado
+```
+
+- **Permalink:** [`src/checkout/domain/desconto.py` (L10-L12)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L10-L12)
+
+O diff completo, o teste que prova o efeito e a justificativa SOLID estão em [`docs/4-solid.md`](4-solid.md#refatoração-antes-e-depois).
