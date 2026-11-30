@@ -28,7 +28,7 @@ def _garantir_distancia_valida(distancia_km: Decimal) -> None:
         raise ErroValorInvalido("A distância de entrega não pode ser negativa.")
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L20-L26)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L20-L26)
+- **Permalink:** [`src/checkout/domain/frete.py` (L20-L26)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L20-L26)
 
 
 ### 2. Funções pequenas, com uma responsabilidade e poucos parâmetros
@@ -59,7 +59,7 @@ Cada operação monetária faz uma única tarefa com 1 parâmetro, mantendo a co
         return self.tarifa_base + valor_peso + valor_distancia
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L39-L45)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L39-L45)
+- **Permalink:** [`src/checkout/domain/frete.py` (L39-L45)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L39-L45)
 
 
 ### 3. Ausência de duplicação relevante
@@ -91,7 +91,7 @@ A checagem de compatibilidade de moedas foi centralizada no método auxiliar `_g
         return self.tarifa_base + valor_peso + valor_distancia
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L35-L45)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L35-L45)
+- **Permalink:** [`src/checkout/domain/frete.py` (L35-L45)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L35-L45)
 
 ```python
 class EstrategiaFretePac(_FretePesoDistancia):
@@ -106,7 +106,7 @@ class EstrategiaFreteSedex(_FretePesoDistancia):
     valor_por_km = Dinheiro(Decimal("0.03"))
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L48-L57)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L48-L57)
+- **Permalink:** [`src/checkout/domain/frete.py` (L48-L57)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L48-L57)
 
 
 ### 4. Baixo acoplamento e alta coesão
@@ -125,7 +125,7 @@ from checkout.domain.modelos import ItemCarrinho
 from checkout.domain.portas import EstrategiaFrete
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L3-L11)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L3-L11)
+- **Permalink:** [`src/checkout/domain/frete.py` (L3-L11)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L3-L11)
 
 Verificação:
 
@@ -156,7 +156,7 @@ class ErroDominio(Exception):  # noqa: N818 - projeto adota nomes de exceção e
             return aplicados
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L98-L103)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L98-L103)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L98-L103)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L98-L103)
 
 
 ### 6. Tratamento de erro explícito
@@ -177,7 +177,7 @@ Erros de regra de negócio usam hierarquia dedicada (`ErroDominio`) em vez de re
             ) from None
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L111-L118)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L111-L118)
+- **Permalink:** [`src/checkout/domain/frete.py` (L111-L118)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L111-L118)
 
 ```python
 def _garantir_distancia_valida(distancia_km: Decimal) -> None:
@@ -185,7 +185,7 @@ def _garantir_distancia_valida(distancia_km: Decimal) -> None:
         raise ErroValorInvalido("A distância de entrega não pode ser negativa.")
 ```
 
-- **Permalink:** [`src/checkout/domain/frete.py` (L24-L26)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/frete.py#L24-L26)
+- **Permalink:** [`src/checkout/domain/frete.py` (L24-L26)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/frete.py#L24-L26)
 
 
 ---
@@ -203,7 +203,7 @@ def _garantir_distancia_valida(distancia_km: Decimal) -> None:
   ```
   Atualmente cobrem normalização monetária, arredondamento bancário, rejeição de `float`/negativos/moedas divergentes e operações em [`tests/domain/test_dinheiro.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/125dbcdce58732f130b5ffd3c162d303b2a0d8ee/tests/domain/test_dinheiro.py#L1-L67).
 
-- **Testes do frete e dos descontos:** cobrem as quatro modalidades, a fronteira do frete grátis (R$ 199,99 e R$ 200,00), distância negativa, modalidade desconhecida, a composição e a ordem da cadeia de descontos, o teto de 30% e a regra de que o desconto total nunca passa do teto nem do subtotal, em [`tests/domain/test_frete.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_frete.py#L1-L137) e [`tests/domain/test_desconto.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/tests/domain/test_desconto.py#L1-L167).
+- **Testes do frete e dos descontos:** cobrem as quatro modalidades, a fronteira do frete grátis (R$ 199,99 e R$ 200,00), distância negativa, modalidade desconhecida, a composição e a ordem da cadeia de descontos, o teto de 30% e a regra de que o desconto total nunca passa do teto nem do subtotal, em [`tests/domain/test_frete.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_frete.py#L1-L137) e [`tests/domain/test_desconto.py`](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/tests/domain/test_desconto.py#L1-L167).
 
 ---
 
@@ -234,6 +234,6 @@ from checkout.domain.excecoes import ErroValorInvalido
 from checkout.domain.modelos import DescontoAplicado
 ```
 
-- **Permalink:** [`src/checkout/domain/desconto.py` (L10-L12)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/<HASH>/src/checkout/domain/desconto.py#L10-L12)
+- **Permalink:** [`src/checkout/domain/desconto.py` (L10-L12)](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/blob/dafcd63/src/checkout/domain/desconto.py#L10-L12)
 
 O diff completo, o teste que prova o efeito e a justificativa SOLID estão em [`docs/4-solid.md`](4-solid.md#refatoração-antes-e-depois).
