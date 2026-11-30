@@ -1,0 +1,67 @@
+classDiagram
+    direction TB
+
+    class CicloVidaPedido {
+        -_estado: EstadoPedido
+        -_historico: list~StatusPedido~
+        +status() StatusPedido
+        +finalizado() bool
+        +historico() tuple~StatusPedido~
+        +aguardar_pagamento() None
+        +confirmar_pagamento() None
+        +cancelar() None
+        +estornar() None
+        -_mudar_para(novo_estado) None
+    }
+
+    class EstadoPedido {
+        +status: StatusPedido
+        +terminal: bool
+        +aguardar_pagamento() EstadoPedido
+        +confirmar_pagamento() EstadoPedido
+        +cancelar() EstadoPedido
+        +estornar() EstadoPedido
+        -_recusar(acao) NoReturn
+    }
+
+    class EstadoRascunho {
+        +aguardar_pagamento() EstadoPedido
+        +cancelar() EstadoPedido
+    }
+    class EstadoAguardandoPagamento {
+        +confirmar_pagamento() EstadoPedido
+        +cancelar() EstadoPedido
+    }
+    class EstadoPago {
+        +estornar() EstadoPedido
+    }
+    class EstadoCancelado {
+        +terminal = True
+    }
+    class EstadoEstornado {
+        +terminal = True
+    }
+
+    class StatusPedido {
+        <<enumeration>>
+        RASCUNHO
+        AGUARDANDO_PAGAMENTO
+        PAGO
+        CANCELADO
+        ESTORNADO
+    }
+
+    class ErroTransicaoEstadoInvalida {
+        <<exception>>
+    }
+
+    CicloVidaPedido o-- EstadoPedido : estado atual (delega)
+    EstadoPedido <|-- EstadoRascunho
+    EstadoPedido <|-- EstadoAguardandoPagamento
+    EstadoPedido <|-- EstadoPago
+    EstadoPedido <|-- EstadoCancelado
+    EstadoPedido <|-- EstadoEstornado
+    EstadoPedido --> StatusPedido : identifica
+    EstadoPedido ..> ErroTransicaoEstadoInvalida : lança ao recusar
+
+    note for EstadoPedido "Classe base: recusa todas as transições.<br/>Cada estado concreto sobrescreve só as que aceita."
