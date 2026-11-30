@@ -1,6 +1,6 @@
 # ADR-0002: Armazenamento inicial dos pedidos em memória
 
-- **Status:** Aceito
+- **Status:** Substituído pelo [ADR-0006](0006-persistencia-sqlite.md)
 - **Data:** 2026-11-29
 - **Responsável:** Alex Leandro Soares Torres
 - **PR que implementou:** [PR #8 — repositório de pedidos em memória](https://github.com/CesarAugustoNeves/Motor_de_Checkout_e_Precificao/pull/8)
